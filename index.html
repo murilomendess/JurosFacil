@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>JurosFácil | Calculadora de Juros Compostos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="description" content="Calculadora de juros compostos online gratuita. Simule investimentos, aportes mensais e acompanhe a evolução mês a mês com gráfico interativo.">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+body { margin: 0; background: #f4f6f8; color: #222; scroll-behavior: smooth; }
+
+header {
+  background: #0f5132;
+  color: #fff;
+  padding: 20px;
+  text-align: center;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.container { max-width: 950px; margin: auto; padding: 20px; }
+
+.card {
+  background: #fff;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  margin-bottom: 25px;
+}
+
+.ad {
+  background: #e3e3e3;
+  color: #555;
+  text-align: center;
+  padding: 15px;
+  margin: 25px auto;
+  max-width: 728px;
+}
+
+label { display: block; margin-top: 15px; font-weight: bold; }
+
+input[type="number"] {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+.radio-group { display: flex; gap: 15px; margin-top: 10px; }
+
+.radio-box {
+  border: 1px solid #ccc;
+  padding: 8px 14px;
+  border-radius: 6px;
+}
+
+button {
+  margin-top: 25px;
+  width: 100%;
+  padding: 14px;
+  background: #0f5132;
+  color: #fff;
+  border: none;
+  font-size: 17px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:hover { background: #0c4128; }
+
+.highlight { font-weight: bold; color: #0f5132; }
+
+.table-container {
+  max-height: 260px;
+  overflow-y: auto;
+  margin-top: 15px;
+}
+
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: right;
+  font-size: 14px;
+}
+th { background: #f0f0f0; position: sticky; top: 0; }
+
+footer {
+  background: #0f5132;
+  color: #fff;
+  text-align: center;
+  padding: 20px;
+}
+
+footer a {
+  color: #c9f2dc;
+  text-decoration: none;
+  margin: 0 10px;
+}
+
+section {
+  margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="white">
+      <path d="M3 17h3v-7H3v7zm5 0h3V7H8v10zm5 0h3v-4h-3v4zm5 0h3V3h-3v14z"/>
+    </svg>
+    JurosFácil
+  </div>
+  <p>Simule investimentos e visualize o crescimento do seu dinheiro</p>
+</header>
+
+<div class="ad">Espaço reservado para anúncio</div>
+
+<div class="container">
+
+<div class="card">
+<h2>Calculadora de Juros Compostos</h2>
+
+<label>Capital inicial (R$)</label>
+<input type="number" id="capital">
+
+<label>Aporte periódico (R$)</label>
+<input type="number" id="aporte">
+
+<label>Taxa de juros (%)</label>
+<input type="number" id="taxa">
+
+<div class="radio-group">
+<label class="radio-box"><input type="radio" name="tipoTaxa" value="mensal" checked> Mensal</label>
+<label class="radio-box"><input type="radio" name="tipoTaxa" value="anual"> Anual</label>
+</div>
+
+<label>Período</label>
+<input type="number" id="tempo">
+
+<div class="radio-group">
+<label class="radio-box"><input type="radio" name="tipoPeriodo" value="meses" checked> Meses</label>
+<label class="radio-box"><input type="radio" name="tipoPeriodo" value="anos"> Anos</label>
+</div>
+
+<button onclick="calcular()">Calcular</button>
+</div>
+
+<div class="ad">Espaço reservado para anúncio</div>
+
+<div class="card" id="resultado" style="display:none;">
+<h2>Resultado</h2>
+<p>Total investido: <span class="highlight" id="investido"></span></p>
+<p>Juros ganhos: <span class="highlight" id="juros"></span></p>
+<p>Valor final: <span class="highlight" id="final"></span></p>
+
+<h3>Gráfico de evolução</h3>
+<canvas id="grafico"></canvas>
+
+<h3>Evolução mês a mês</h3>
+<div class="table-container">
+<table>
+<thead>
+<tr><th>Mês</th><th>Investido</th><th>Juros</th><th>Total</th></tr>
+</thead>
+<tbody id="tabela"></tbody>
+</table>
+</div>
+</div>
+
+<!-- SOBRE -->
+<section id="sobre" class="card">
+<h2>Sobre o JurosFácil</h2>
+<p>
+O <strong>JurosFácil</strong> é uma calculadora online gratuita criada para ajudar usuários
+a simular investimentos com juros compostos de forma clara, rápida e acessível.
+</p>
+<p>
+Os resultados apresentados são apenas estimativas matemáticas e não constituem
+recomendação financeira.
+</p>
+</section>
+
+<!-- PRIVACIDADE -->
+<section id="privacidade" class="card">
+<h2>Política de Privacidade</h2>
+<p>
+O JurosFácil não coleta dados pessoais identificáveis.
+Todas as simulações são feitas localmente no navegador do usuário.
+</p>
+<p>
+Este site pode exibir anúncios de terceiros, como o Google AdSense, que utilizam
+cookies para exibir anúncios mais relevantes.
+</p>
+<p>
+Ao utilizar este site, você concorda com esta política.
+</p>
+</section>
+
+</div>
+
+<footer>
+<p>
+<a href="#sobre">Sobre</a> |
+<a href="#privacidade">Política de Privacidade</a>
+</p>
+<p>JurosFácil © 2025</p>
+</footer>
+
+<script>
+function formatar(valor) {
+  return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+}
+
+let chart;
+
+function calcular() {
+  let capital = Number(capitalEl.value);
+  let aporte = Number(aporteEl.value);
+  let taxa = Number(taxaEl.value) / 100;
+  let tempo = Number(tempoEl.value);
+
+  if (!capital || !taxa || !tempo) {
+    alert("Preencha corretamente os campos.");
+    return;
+  }
+
+  if (document.querySelector('input[name="tipoTaxa"]:checked').value === "anual") taxa /= 12;
+  if (document.querySelector('input[name="tipoPeriodo"]:checked').value === "anos") tempo *= 12;
+
+  let montante = capital;
+  let investido = capital;
+  tabela.innerHTML = "";
+
+  let labels = [], dados = [];
+
+  for (let i = 1; i <= tempo; i++) {
+    montante = montante * (1 + taxa) + aporte;
+    investido += aporte;
+
+    labels.push(i);
+    dados.push(montante);
+
+    tabela.innerHTML += `
+      <tr>
+        <td>${i}</td>
+        <td>R$ ${formatar(investido)}</td>
+        <td>R$ ${formatar(montante - investido)}</td>
+        <td>R$ ${formatar(montante)}</td>
+      </tr>`;
+  }
+
+  investidoEl.innerText = "R$ " + formatar(investido);
+  jurosEl.innerText = "R$ " + formatar(montante - investido);
+  finalEl.innerText = "R$ " + formatar(montante);
+
+  if (chart) chart.destroy();
+  chart = new Chart(grafico, {
+    type: 'line',
+    data: { labels, datasets: [{ data: dados, borderColor: '#0f5132', fill: true, backgroundColor: 'rgba(15,81,50,0.15)' }] },
+    options: { responsive: true }
+  });
+
+  resultado.style.display = "block";
+  resultado.scrollIntoView({ behavior: "smooth" });
+}
+
+const capitalEl = document.getElementById("capital");
+const aporteEl = document.getElementById("aporte");
+const taxaEl = document.getElementById("taxa");
+const tempoEl = document.getElementById("tempo");
+const tabela = document.getElementById("tabela");
+const investidoEl = document.getElementById("investido");
+const jurosEl = document.getElementById("juros");
+const finalEl = document.getElementById("final");
+const grafico = document.getElementById("grafico");
+const resultado = document.getElementById("resultado");
+</script>
+
+</body>
+</html>
